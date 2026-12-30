@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Mia Carriera — Tracker Partite di Calcio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js per grafici interattivi -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pitch: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .modal-backdrop {
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- HEADER / TOPBAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="12 7 15.5 9.5 14 14 10 14 8.5 9.5 12 7"/>
+            <path d="M12 2v5M15.5 9.5l4.5-1.5M14 14l2.5 5M10 14l-2.5 5M8.5 9.5L4 8"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">La Mia Carriera</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 truncate">Archivio partite & statistiche</p>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Colori Squadre -->
+        <button id="btnOpenColors" title="Gestione Colori Squadre" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5 text-sm font-medium">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+          <span class="hidden lg:inline">Colori Squadre</span>
+        </button>
+
+        <!-- Backup button -->
+        <button id="btnOpenBackup" title="Backup e Dati" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5 text-sm font-medium">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hidden md:inline">Dati</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btnThemeToggle" title="Cambia tema chiaro/scuro" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <!-- Add Match CTA -->
+        <button id="btnNewMatch" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span class="hidden sm:inline">Nuova Partita</span>
+          <span class="sm:hidden">Nuova</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- FILTRI GLOBALI COMBINATI -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- Tabs Squadre -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" id="teamTabsContainer">
+          <!-- Popolato via JS -->
+        </div>
+        <button id="btnResetGlobalFilters" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline self-start sm:self-center shrink-0">
+          Reimposta filtri
+        </button>
+      </div>
+
+      <!-- Filtri aggiuntivi globali: Stagione, Competizione, Date Da/A, Esito -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div>
+          <label for="globalSeason" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Stagione</label>
+          <select id="globalSeason" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="ALL">Tutte le stagioni</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalCompetition" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Competizione</label>
+          <select id="globalCompetition" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="ALL">Tutte</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalOutcome" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Esito</label>
+          <select id="globalOutcome" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="ALL">Tutte (V/P/S)</option>
+            <option value="V">Solo Vittorie</option>
+            <option value="P">Solo Pareggi</option>
+            <option value="S">Solo Sconfitte</option>
+          </select>
+        </div>
+        <div>
+          <label for="globalDateFrom" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Da data</label>
+          <input id="globalDateFrom" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label for="globalDateTo" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">A data</label>
+          <input id="globalDateTo" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <span id="activeScopeLabel">Visualizzazione: tutta la carriera</span>
+        <span id="activeFilterCount" class="tabular-nums font-semibold">0 partite nel filtro</span>
+      </div>
+    </section>
+
+    <!-- HERO SECTION: CONTEGGIO GRANDE PARTITE TOTALI + KPI SECONDARI -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Big Counter Card -->
+      <div class="lg:col-span-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-900/15 dark:shadow-emerald-950/50 flex flex-col justify-between min-h-[225px]">
+        <div class="pointer-events-none absolute -right-10 -bottom-10 w-56 h-56 rounded-full border-[18px] border-white/10"></div>
+        <div class="pointer-events-none absolute right-14 top-6 w-20 h-20 rounded-full border border-white/15"></div>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            Partite Totali Giocate
+          </span>
+          <span id="heroMinutesBadge" class="text-xs font-semibold text-emerald-100/90 tabular-nums">0' giocati</span>
+        </div>
+
+        <div class="relative z-10 my-4 flex items-baseline gap-3">
+          <span id="heroTotalMatches" class="text-7xl sm:text-8xl font-black tracking-tight leading-none tabular-nums">0</span>
+          <span class="text-emerald-100/85 font-semibold text-lg sm:text-xl">presenze</span>
+        </div>
+
+        <div class="relative z-10 space-y-2.5">
+          <!-- Ultimi 5 risultati -->
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-emerald-100/80 font-semibold uppercase tracking-wider text-[10px]">Forma (ultime 5):</span>
+            <div id="heroRecentForm" class="flex items-center gap-1"></div>
+          </div>
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+            <span class="px-2.5 py-1 rounded-lg bg-white/15 tabular-nums"><span id="heroWins">0</span>V</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/15 tabular-nums"><span id="heroDraws">0</span>P</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/15 tabular-nums"><span id="heroLosses">0</span>S</span>
+            <span class="ml-auto text-emerald-100/90 tabular-nums" id="heroGoalDiff">Diff. reti: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
+        <!-- Gol Totali + Gol/90 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gol Totali</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">⚽</span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiGoals" class="text-3xl sm:text-4xl font-extrabold tabular-nums">0</div>
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 tabular-nums">
+              <span id="kpiGoalsPerMatch">0.00 / part.</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold" id="kpiGoalsPer90">0.00 / 90'</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assist Totali + Assist/90 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Assist Totali</span>
+            <span class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-sm font-bold">👟</span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiAssists" class="text-3xl sm:text-4xl font-extrabold tabular-nums">0</div>
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 tabular-nums">
+              <span id="kpiAssistsPerMatch">0.00 / part.</span>
+              <span class="text-sky-600 dark:text-sky-400 font-bold" id="kpiAssistsPer90">0.00 / 90'</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Media Voto -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Media Voto</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm font-bold">★</span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiAvgRating" class="text-3xl sm:text-4xl font-extrabold tabular-nums">—</div>
+            <div id="kpiCardsSummary" class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 tabular-nums">0 gialli · 0 rossi</div>
+          </div>
+        </div>
+
+        <!-- % Vittorie -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">% Vittorie</span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">🏆</span>
+          </div>
+          <div class="mt-3">
+            <div id="kpiWinRate" class="text-3xl sm:text-4xl font-extrabold tabular-nums">0%</div>
+            <div id="kpiUnbeatenRate" class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 tabular-nums">Imbattuto: 0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAFICI PRINCIPALI: ANDAMENTO GENERALE + CIAMBELLA V/P/S -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Andamento Generale</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gol fatti e subiti dalla squadra partita per partita (ordine cronologico)</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold self-start">
+            <button data-chart-mode="ga" class="chart-mode-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">Gol fatti / subiti</button>
+            <button data-chart-mode="rating" class="chart-mode-btn px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">Voto</button>
+          </div>
+        </div>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col">
+        <h2 class="text-base sm:text-lg font-bold tracking-tight">Riepilogo Risultati</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribuzione Vittorie, Pareggi e Sconfitte</p>
+        <div class="relative h-48 sm:h-52 flex-1 flex items-center justify-center">
+          <canvas id="resultsDoughnut"></canvas>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+          <div>
+            <div class="flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Vittorie
+            </div>
+            <div id="doughnutWinPct" class="text-lg font-extrabold tabular-nums mt-0.5">0%</div>
+          </div>
+          <div>
+            <div class="flex items-center justify-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Pareggi
+            </div>
+            <div id="doughnutDrawPct" class="text-lg font-extrabold tabular-nums mt-0.5">0%</div>
+          </div>
+          <div>
+            <div class="flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Sconfitte
+            </div>
+            <div id="doughnutLossPct" class="text-lg font-extrabold tabular-nums mt-0.5">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALISI PER STAGIONE / ANNO SOLARE -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold tracking-tight">Confronto Stagioni</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Gol, assist e presenze per stagione sportiva</p>
+        </div>
+        <div class="relative h-60 flex-1 w-full">
+          <canvas id="seasonsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Rendimento per Stagione</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Include Gol/90 e Assist/90 calcolati sui minuti giocati</p>
+          </div>
+          <span id="seasonsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">0 stagioni</span>
+        </div>
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800">
+              <tr>
+                <th class="px-5 py-3">Stagione</th>
+                <th class="px-3 py-3 text-center">Part.</th>
+                <th class="px-3 py-3 text-center">V-P-S</th>
+                <th class="px-3 py-3 text-center">Gol (G/90)</th>
+                <th class="px-3 py-3 text-center">Ass. (A/90)</th>
+                <th class="px-4 py-3 text-center">Voto</th>
+              </tr>
+            </thead>
+            <tbody id="seasonsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <!-- Popolato via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRISCE/RECORD, CASA VS TRASFERTA, CAMPO E RUOLI -->
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <!-- Strisce & Record -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Strisce & Record</h3>
+        <div id="recordsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Casa vs Trasferta -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Casa vs Trasferta</h3>
+        <div id="venueStatsContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- Tipo di Campo -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Per Tipo di Campo</h3>
+        <div id="surfaceStatsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Presenze per Ruolo -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">Presenze per Ruolo</h3>
+        <div id="rolesStatsContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- DIVISIONE PER SQUADRA & CONFRONTO AVVERSARI RICORRENTI -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Rendimento per Squadra -->
+      <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Rendimento per Squadra</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Confronto tra i club con cui hai giocato</p>
+          </div>
+          <div class="flex items-center gap-2 self-start">
+            <button id="btnColorsFromTable" class="text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">🎨 Colori</button>
+            <span id="teamsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 squadre</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800">
+              <tr>
+                <th class="px-5 py-3">Squadra</th>
+                <th class="px-3 py-3 text-center">Part.</th>
+                <th class="px-3 py-3 text-center">V-P-S</th>
+                <th class="px-3 py-3 text-center">% V</th>
+                <th class="px-3 py-3 text-center">G (G/90)</th>
+                <th class="px-3 py-3 text-center">A</th>
+                <th class="px-4 py-3 text-center">Voto</th>
+              </tr>
+            </thead>
+            <tbody id="teamsBreakdownBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <!-- Popolato via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Avversari Ricorrenti -->
+      <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Avversari Ricorrenti</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Bilancio V-P-S, reti fatte/subite e diff. reti</p>
+          </div>
+          <span id="opponentsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">0</span>
+        </div>
+        <div class="overflow-x-auto max-h-[340px] overflow-y-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="sticky top-0 bg-slate-50 dark:bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Avversario</th>
+                <th class="px-2 py-3 text-center">P</th>
+                <th class="px-2 py-3 text-center">V-P-S</th>
+                <th class="px-2 py-3 text-center">GF:GS</th>
+                <th class="px-3 py-3 text-center">DR</th>
+              </tr>
+            </thead>
+            <tbody id="opponentsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <!-- Popolato via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORICO PARTITE -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Storico Partite</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ordinato cronologicamente: la partita più recente è in alto</p>
+          </div>
+          <span id="historyCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 self-start">0 risultati</span>
+        </div>
+
+        <!-- Filtri locali tabella -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="relative lg:col-span-2">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="filterSearch" type="text" placeholder="Cerca avversario, ruolo, competizione o note..." class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500">
+          </div>
+          <select id="filterVenue" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="all">Casa e Trasferta</option>
+            <option value="Casa">Solo Casa</option>
+            <option value="Trasferta">Solo Trasferta</option>
+          </select>
+          <select id="filterSurface" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <option value="all">Tutti i campi</option>
+            <option value="Erba naturale">Erba naturale</option>
+            <option value="Sintetico">Sintetico</option>
+            <option value="Terra">Terra</option>
+            <option value="Calcetto/Indoor">Calcetto/Indoor</option>
+            <option value="Altro">Altro</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabella Desktop -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800">
+            <tr>
+              <th class="px-5 py-3.5 cursor-pointer hover:text-slate-900 dark:hover:text-white select-none" data-sort="date">Data <span id="sortInd-date">↓</span></th>
+              <th class="px-4 py-3.5">Squadra / Match</th>
+              <th class="px-3 py-3.5 text-center">Ruolo</th>
+              <th class="px-3 py-3.5">Competizione</th>
+              <th class="px-3 py-3.5 text-center">Risultato</th>
+              <th class="px-3 py-3.5">Campo</th>
+              <th class="px-3 py-3.5 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white select-none" data-sort="goals">G / A <span id="sortInd-goals">↕</span></th>
+              <th class="px-3 py-3.5 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white select-none" data-sort="rating">Voto <span id="sortInd-rating">↕</span></th>
+              <th class="px-5 py-3.5 text-right">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="matchesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <!-- Popolato via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Card Mobile -->
+      <div id="matchesMobileList" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800/80">
+        <!-- Popolato via JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div id="historyEmptyState" class="hidden py-14 px-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-3 text-xl">⚽</div>
+        <p class="font-semibold text-slate-700 dark:text-slate-200">Nessuna partita trovata</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Prova a cambiare i filtri oppure aggiungi una nuova partita.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span><strong>La Mia Carriera</strong> — Tutti i dati e i colori squadra sono salvati in localStorage.</span>
+      <span class="tabular-nums">Ordinamento predefinito: più recente in alto</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: AGGIUNGI / MODIFICA PARTITA -->
+  <div id="matchModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 modal-backdrop">
+    <div class="w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-100 dark:border-slate-800">
+        <h2 id="matchModalTitle" class="text-lg font-bold tracking-tight">Nuova Partita</h2>
+        <button id="btnCloseMatchModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="matchForm" class="p-6 space-y-5">
+        <input type="hidden" id="fieldId">
+
+        <!-- Riga 1: Data & Competizione -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Data *</label>
+            <input id="fieldDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          </div>
+          <div>
+            <label for="fieldCompetition" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Competizione</label>
+            <input id="fieldCompetition" type="text" list="competitionSuggestions" placeholder="es. Campionato, Coppa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <datalist id="competitionSuggestions">
+              <option value="Campionato">
+              <option value="Coppa">
+              <option value="Torneo">
+              <option value="Amichevole">
+              <option value="Playoff">
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Riga 2: La mia squadra & Avversario -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldMyTeam" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">La mia squadra *</label>
+            <input id="fieldMyTeam" type="text" list="teamSuggestions" required placeholder="es. Real Navigli" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <datalist id="teamSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="fieldOpponent" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Avversario *</label>
+            <input id="fieldOpponent" type="text" list="opponentSuggestions" required placeholder="es. Atletico Bicocca" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <datalist id="opponentSuggestions"></datalist>
+          </div>
+        </div>
+
+        <!-- Riga 3: Posizione in campo (Ruolo) & Tipo di campo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldPosition" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Posizione in campo / Ruolo</label>
+            <input id="fieldPosition" type="text" list="positionSuggestions" placeholder="es. ATT, CC, COC, DC..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            <datalist id="positionSuggestions">
+              <option value="POR">
+              <option value="DC">
+              <option value="TD">
+              <option value="TS">
+              <option value="CDC">
+              <option value="CC">
+              <option value="COC">
+              <option value="ED">
+              <option value="ES">
+              <option value="ATT">
+            </datalist>
+          </div>
+          <div>
+            <label for="fieldSurface" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tipo di campo</label>
+            <select id="fieldSurface" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+              <option value="Erba naturale">Erba naturale</option>
+              <option value="Sintetico">Sintetico</option>
+              <option value="Terra">Terra</option>
+              <option value="Calcetto/Indoor">Calcetto/Indoor</option>
+              <option value="Altro">Altro</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Riga 4: Risultato finale -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Risultato Finale</span>
+            <span id="formOutcomePreview" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">Pareggio</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 text-center">
+              <label for="fieldGoalsFor" class="block text-[11px] font-medium text-slate-500 mb-1">Gol Mia Squadra</label>
+              <input id="fieldGoalsFor" type="number" min="0" value="0" required class="w-full text-center text-2xl font-extrabold py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            </div>
+            <span class="text-2xl font-black text-slate-400 mt-4">—</span>
+            <div class="flex-1 text-center">
+              <label for="fieldGoalsAgainst" class="block text-[11px] font-medium text-slate-500 mb-1">Gol Avversario</label>
+              <input id="fieldGoalsAgainst" type="number" min="0" value="0" required class="w-full text-center text-2xl font-extrabold py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+            </div>
+          </div>
+        </div>
+
+        <!-- Riga 5: Casa/Trasferta -->
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Dove si è giocato</span>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <button type="button" data-venue-choice="Casa" class="venue-toggle-btn py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm">🏠 Casa</button>
+            <button type="button" data-venue-choice="Trasferta" class="venue-toggle-btn py-2 rounded-lg text-sm font-semibold transition-all text-slate-500 dark:text-slate-400">✈️ Trasferta</button>
+          </div>
+          <input type="hidden" id="fieldVenue" value="Casa">
+        </div>
+
+        <!-- Riga 6: Statistiche personali -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="fieldGoals" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Gol fatti</label>
+            <input id="fieldGoals" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          </div>
+          <div>
+            <label for="fieldAssists" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Assist</label>
+            <input id="fieldAssists" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          </div>
+          <div>
+            <label for="fieldMinutes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Minuti (opz.)</label>
+            <input id="fieldMinutes" type="number" min="0" max="150" placeholder="90" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          </div>
+          <div>
+            <label for="fieldRating" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Voto (1-10)</label>
+            <input id="fieldRating" type="number" min="1" max="10" step="0.5" value="6.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+          </div>
+        </div>
+
+        <!-- Cartellini -->
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cartellini:</span>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-medium">
+            <input id="fieldYellow" type="checkbox" class="w-4 h-4 rounded accent-amber-400">
+            <span class="inline-block w-3 h-4 rounded-[2px] bg-amber-400 shadow-sm"></span> Giallo
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-medium">
+            <input id="fieldRed" type="checkbox" class="w-4 h-4 rounded accent-rose-500">
+            <span class="inline-block w-3 h-4 rounded-[2px] bg-rose-500 shadow-sm"></span> Rosso
+          </label>
+        </div>
+
+        <!-- Note -->
+        <div>
+          <label for="fieldNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Note (opzionale)</label>
+          <textarea id="fieldNotes" rows="2" placeholder="Es. Doppietta nel secondo tempo, gol su punizione, campo pesante..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" id="btnCancelMatchModal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Annulla</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all">Salva Partita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONE COLORI SQUADRE -->
+  <div id="colorsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 modal-backdrop">
+    <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in">
+      <div class="sticky top-0 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight">Colori Squadre</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Personalizza il badge di ogni club</p>
+        </div>
+        <button id="btnCloseColorsModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="colorsListContainer" class="p-6 space-y-4">
+        <!-- Popolato via JS -->
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button id="btnDoneColorsModal" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Fatto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & GESTIONE DATI -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 modal-backdrop">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-in overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h2 class="text-lg font-bold tracking-tight">Backup e Dati</h2>
+        <button id="btnCloseBackupModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          Tutte le partite e i colori personalizzati delle squadre sono salvati automaticamente nel tuo browser (<strong>localStorage</strong>).
+        </p>
+
+        <button id="btnExportJson" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Esporta Backup JSON
+        </button>
+
+        <label class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold text-sm cursor-pointer transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importa da JSON
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden">
+        </label>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2.5">
+          <button id="btnResetDemo" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Ripristina Demo</button>
+          <button id="btnClearAll" class="px-3 py-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">Svuota Tutto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFERMA AZIONE -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 animate-fade-in">
+      <h3 id="confirmTitle" class="text-base font-bold">Conferma</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-2"></p>
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Annulla</button>
+        <button id="btnConfirmOk" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl flex items-center gap-2 animate-fade-in">
+    <span id="toastIcon">✓</span>
+    <span id="toastText">Salvato</span>
+  </div>
+
+  <script>
+    // ==============================
+    // COSTANTI E DATI INIZIALI
+    // ==============================
+    const STORAGE_KEY = 'careerMatch_matches_v2';
+    const COLORS_KEY = 'careerMatch_teamColors_v1';
+    const THEME_KEY = 'careerMatch_theme_v1';
+
+    const PALETTE = ['#10b981', '#0ea5e9', '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#f59e0b', '#14b8a6', '#3b82f6'];
+
+    const DEFAULT_TEAM_COLORS = {
+      'Real Navigli': '#10b981',
+      'Sporting Isola': '#0ea5e9',
+      'Atletico Porta Nuova': '#f59e0b'
+    };
+
+    const DEMO_MATCHES = [
+      // Stagione 2024/25 - Real Navigli
+      { id: 'm1', date: '2024-09-15', myTeam: 'Real Navigli', opponent: 'Atletico Bicocca', competition: 'Campionato', position: 'CC', goalsFor: 2, goalsAgainst: 1, venue: 'Casa', surface: 'Erba naturale', goals: 0, assists: 1, minutes: 90, rating: 7.0, yellowCard: false, redCard: false, notes: 'Esordio stagionale positivo.' },
+      { id: 'm2', date: '2024-10-06', myTeam: 'Real Navigli', opponent: 'Virtus Lambrate', competition: 'Campionato', goalsFor: 1, goalsAgainst: 1, position: 'CC', venue: 'Trasferta', surface: 'Sintetico', goals: 0, assists: 0, minutes: 75, rating: 6.5, yellowCard: true, redCard: false, notes: 'Gara molto combattuta a centrocampo.' },
+      { id: 'm3', date: '2024-11-10', myTeam: 'Real Navigli', opponent: 'Unione Bovisa', competition: 'Coppa', goalsFor: 3, goalsAgainst: 0, position: 'COC', venue: 'Casa', surface: 'Erba naturale', goals: 1, assists: 1, minutes: 80, rating: 8.0, yellowCard: false, redCard: false, notes: 'Ottima prestazione tra le linee.' },
+      { id: 'm4', date: '2024-12-08', myTeam: 'Real Navigli', opponent: 'Polisportiva Nord', competition: 'Campionato', goalsFor: 0, goalsAgainst: 2, position: 'CC', venue: 'Trasferta', surface: 'Terra', goals: 0, assists: 0, minutes: 90, rating: 5.5, yellowCard: false, redCard: false, notes: 'Campo pesante, poca lucidità.' },
+      { id: 'm5', date: '2025-02-16', myTeam: 'Real Navigli', opponent: 'Atletico Bicocca', competition: 'Campionato', goalsFor: 4, goalsAgainst: 1, position: 'COC', venue: 'Trasferta', surface: 'Sintetico', goals: 2, assists: 1, minutes: 90, rating: 8.5, yellowCard: false, redCard: false, notes: 'Doppietta nel derby di ritorno.' },
+      { id: 'm6', date: '2025-04-06', myTeam: 'Real Navigli', opponent: 'Virtus Lambrate', competition: 'Playoff', goalsFor: 2, goalsAgainst: 0, position: 'ATT', venue: 'Casa', surface: 'Erba naturale', goals: 1, assists: 0, minutes: 68, rating: 7.5, yellowCard: false, redCard: false, notes: 'Gol decisivo per la finale.' },
+
+      // Stagione 2025/26 - Sporting Isola
+      { id: 'm7', date: '2025-09-14', myTeam: 'Sporting Isola', opponent: 'FC Loreto', competition: 'Campionato', position: 'ATT', goalsFor: 3, goalsAgainst: 1, venue: 'Casa', surface: 'Sintetico', goals: 1, assists: 1, minutes: 90, rating: 7.5, yellowCard: false, redCard: false, notes: 'Prima rete con la nuova maglia.' },
+      { id: 'm8', date: '2025-09-28', myTeam: 'Sporting Isola', opponent: 'Polisportiva Nord', competition: 'Campionato', position: 'ES', goalsFor: 2, goalsAgainst: 2, venue: 'Trasferta', surface: 'Erba naturale', goals: 1, assists: 0, minutes: 85, rating: 7.0, yellowCard: true, redCard: false, notes: 'Pareggio agguantato nel finale.' },
+      { id: 'm9', date: '2025-10-19', myTeam: 'Sporting Isola', opponent: 'Virtus Lambrate', competition: 'Coppa', position: 'ATT', goalsFor: 5, goalsAgainst: 1, venue: 'Casa', surface: 'Sintetico', goals: 3, assists: 1, minutes: 78, rating: 9.0, yellowCard: false, redCard: false, notes: 'Tripletta storica in coppa!' },
+      { id: 'm10', date: '2025-11-09', myTeam: 'Sporting Isola', opponent: 'Unione Bovisa', competition: 'Campionato', position: 'COC', goalsFor: 1, goalsAgainst: 0, venue: 'Trasferta', surface: 'Terra', goals: 0, assists: 1, minutes: 90, rating: 7.0, yellowCard: false, redCard: false, notes: 'Assist sul gol vittoria.' },
+      { id: 'm11', date: '2025-12-14', myTeam: 'Sporting Isola', opponent: 'FC Loreto', competition: 'Amichevole', position: 'ED', goalsFor: 2, goalsAgainst: 1, venue: 'Casa', surface: 'Calcetto/Indoor', goals: 1, assists: 1, minutes: 60, rating: 7.5, yellowCard: false, redCard: false, notes: 'Test natalizio ad alta intensità.' },
+      { id: 'm12', date: '2026-01-25', myTeam: 'Sporting Isola', opponent: 'Atletico Bicocca', competition: 'Campionato', position: 'ATT', goalsFor: 3, goalsAgainst: 2, venue: 'Trasferta', surface: 'Sintetico', goals: 1, assists: 1, minutes: 90, rating: 7.5, yellowCard: false, redCard: false, notes: 'Rimonta nel secondo tempo.' },
+      { id: 'm13', date: '2026-02-22', myTeam: 'Sporting Isola', opponent: 'Polisportiva Nord', competition: 'Torneo', position: 'COC', goalsFor: 4, goalsAgainst: 3, venue: 'Casa', surface: 'Calcetto/Indoor', goals: 2, assists: 1, minutes: 50, rating: 8.0, yellowCard: false, redCard: false, notes: 'Torneo serale spettacolare.' },
+      { id: 'm14', date: '2026-04-12', myTeam: 'Sporting Isola', opponent: 'FC Loreto', competition: 'Campionato', position: 'ATT', goalsFor: 1, goalsAgainst: 2, venue: 'Trasferta', surface: 'Erba naturale', goals: 0, assists: 1, minutes: 90, rating: 6.5, yellowCard: true, redCard: false, notes: 'Peccato per il palo al 85°.' },
+
+      // Stagione 2026/27 - Atletico Porta Nuova
+      { id: 'm15', date: '2026-09-13', myTeam: 'Atletico Porta Nuova', opponent: 'Virtus Lambrate', competition: 'Campionato', position: 'COC', goalsFor: 2, goalsAgainst: 0, venue: 'Casa', surface: 'Erba naturale', goals: 1, assists: 1, minutes: 90, rating: 8.0, yellowCard: false, redCard: false, notes: 'Ottimo debutto con il nuovo club.' },
+      { id: 'm16', date: '2026-09-27', myTeam: 'Atletico Porta Nuova', opponent: 'Atletico Bicocca', competition: 'Campionato', position: 'ES', goalsFor: 3, goalsAgainst: 1, venue: 'Trasferta', surface: 'Sintetico', goals: 1, assists: 2, minutes: 84, rating: 8.5, yellowCard: false, redCard: false, notes: 'Due assist perfetti sul secondo palo.' },
+      { id: 'm17', date: '2026-10-18', myTeam: 'Atletico Porta Nuova', opponent: 'FC Loreto', competition: 'Coppa', position: 'ATT', goalsFor: 2, goalsAgainst: 2, venue: 'Casa', surface: 'Sintetico', goals: 2, assists: 0, minutes: 90, rating: 8.0, yellowCard: false, redCard: false, notes: 'Doppietta su calcio di rigore e azione.' },
+      { id: 'm18', date: '2026-11-08', myTeam: 'Atletico Porta Nuova', opponent: 'Unione Bovisa', competition: 'Campionato', position: 'COC', goalsFor: 1, goalsAgainst: 0, venue: 'Trasferta', surface: 'Erba naturale', goals: 0, assists: 1, minutes: 90, rating: 7.5, yellowCard: false, redCard: false, notes: 'Vittoria sofferta ma meritata.' },
+      { id: 'm19', date: '2026-11-29', myTeam: 'Atletico Porta Nuova', opponent: 'Polisportiva Nord', competition: 'Campionato', position: 'ATT', goalsFor: 4, goalsAgainst: 1, venue: 'Casa', surface: 'Sintetico', goals: 2, assists: 1, minutes: 76, rating: 8.5, yellowCard: false, redCard: false, notes: 'Squadra in grande forma.' },
+      { id: 'm20', date: '2026-12-19', myTeam: 'Atletico Porta Nuova', opponent: 'Atletico Bicocca', competition: 'Coppa', position: 'COC', goalsFor: 3, goalsAgainst: 0, venue: 'Casa', surface: 'Erba naturale', goals: 1, assists: 1, minutes: 88, rating: 8.0, yellowCard: false, redCard: false, notes: 'Ultima gara dell’anno prima della pausa.' },
+    ];
+
+    // ==============================
+    // STATO APPLICAZIONE
+    // ==============================
+    let matches = [];
+    let teamColors = {};
+    let activeTeam = 'ALL';
+    let chartMode = 'ga';
+    let sortKey = 'date';
+    let sortDir = 'desc'; // Sempre più recente in alto di default
+
+    let trendChartInstance = null;
+    let doughnutChartInstance = null;
+    let seasonsChartInstance = null;
+    let pendingConfirmAction = null;
+
+    // ==============================
+    // HELPER
+    // ==============================
+    function getOutcome(m) {
+      if (m.goalsFor > m.goalsAgainst) return 'V';
+      if (m.goalsFor < m.goalsAgainst) return 'S';
+      return 'P';
+    }
+
+    function getSeasonFromDate(isoDate) {
+      if (!isoDate) return 'N/D';
+      const [yStr, mStr] = isoDate.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr);
+      if (isNaN(y) || isNaN(m)) return 'N/D';
+      // Stagione sportiva: da Luglio a Giugno
+      if (m >= 7) return `${y}/${String(y + 1).slice(-2)}`;
+      return `${y - 1}/${String(y).slice(-2)}`;
+    }
+
+    function formatDateIT(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function getTeamColor(team) {
+      if (!team) return '#64748b';
+      if (teamColors[team]) return teamColors[team];
+      let hash = 0;
+      for (let i = 0; i < team.length; i++) hash = team.charCodeAt(i) + ((hash << 5) - hash);
+      return PALETTE[Math.abs(hash) % PALETTE.length];
+    }
+
+    function showToast(text, icon = '✓') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    // ==============================
+    // STORAGE
+    // ==============================
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) matches = parsed;
+        } else {
+          const v1 = localStorage.getItem('careerMatch_matches_v1');
+          if (v1) {
+            const p1 = JSON.parse(v1);
+            if (Array.isArray(p1) && p1.length > 0) matches = p1;
+          }
+          if (!matches.length) matches = [...DEMO_MATCHES];
+          saveData();
+        }
+      } catch (e) {
+        matches = [...DEMO_MATCHES];
+      }
+
+      try {
+        const rawColors = localStorage.getItem(COLORS_KEY);
+        teamColors = rawColors ? JSON.parse(rawColors) : { ...DEFAULT_TEAM_COLORS };
+      } catch (e) {
+        teamColors = { ...DEFAULT_TEAM_COLORS };
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+      } catch (e) {
+        showToast('Errore salvataggio localStorage', '!');
+      }
+    }
+
+    function saveColors() {
+      try {
+        localStorage.setItem(COLORS_KEY, JSON.stringify(teamColors));
+      } catch (e) {
+        showToast('Errore salvataggio colori', '!');
+      }
+    }
+
+    function getUniqueTeams() {
+      return [...new Set(matches.map(m => (m.myTeam || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+    }
+
+    function getUniqueOpponents() {
+      return [...new Set(matches.map(m => (m.opponent || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+    }
+
+    function getUniqueSeasons() {
+      return [...new Set(matches.map(m => getSeasonFromDate(m.date)).filter(s => s !== 'N/D'))].sort((a, b) => b.localeCompare(a));
+    }
+
+    function getUniqueCompetitions() {
+      return [...new Set(matches.map(m => (m.competition || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+    }
+
+    function getGlobalScopedMatches() {
+      const season = document.getElementById('globalSeason').value;
+      const comp = document.getElementById('globalCompetition').value;
+      const outcome = document.getElementById('globalOutcome').value;
+      const dFrom = document.getElementById('globalDateFrom').value;
+      const dTo = document.getElementById('globalDateTo').value;
+
+      return matches.filter(m => {
+        if (activeTeam !== 'ALL' && m.myTeam !== activeTeam) return false;
+        if (season !== 'ALL' && getSeasonFromDate(m.date) !== season) return false;
+        if (comp !== 'ALL' && (m.competition || '') !== comp) return false;
+        if (outcome !== 'ALL' && getOutcome(m) !== outcome) return false;
+        if (dFrom && m.date < dFrom) return false;
+        if (dTo && m.date > dTo) return false;
+        return true;
+      });
+    }
+
+    // ==============================
+    // TEMA CHIARO / SCURO
+    // ==============================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      const scoped = getGlobalScopedMatches();
+      renderCharts(scoped);
+      renderSeasonsAnalysis(scoped);
+    }
+
+    // ==============================
+    // CALCOLO STATISTICHE
+    // ==============================
+    function computeStats(list) {
+      const total = list.length;
+      let wins = 0, draws = 0, losses = 0;
+      let goals = 0, assists = 0, minutes = 0;
+      let goalsFor = 0, goalsAgainst = 0;
+      let yellows = 0, reds = 0;
+      let ratingSum = 0, ratingCount = 0;
+
+      list.forEach(m => {
+        const o = getOutcome(m);
+        if (o === 'V') wins++;
+        else if (o === 'P') draws++;
+        else losses++;
+
+        goals += Number(m.goals) || 0;
+        assists += Number(m.assists) || 0;
+        if (m.minutes !== null && m.minutes !== undefined && m.minutes !== '') {
+          minutes += Number(m.minutes) || 0;
+        }
+        goalsFor += Number(m.goalsFor) || 0;
+        goalsAgainst += Number(m.goalsAgainst) || 0;
+        if (m.yellowCard) yellows++;
+        if (m.redCard) reds++;
+        if (m.rating !== null && m.rating !== undefined && m.rating !== '' && !isNaN(Number(m.rating))) {
+          ratingSum += Number(m.rating);
+          ratingCount++;
+        }
+      });
+
+      const g90 = minutes > 0 ? (goals / minutes * 90).toFixed(2) : '—';
+      const a90 = minutes > 0 ? (assists / minutes * 90).toFixed(2) : '—';
+
+      return {
+        total, wins, draws, losses, goals, assists, minutes,
+        goalsFor, goalsAgainst, yellows, reds,
+        goalDiff: goalsFor - goalsAgainst,
+        winRate: total ? Math.round((wins / total) * 100) : 0,
+        drawRate: total ? Math.round((draws / total) * 100) : 0,
+        lossRate: total ? Math.round((losses / total) * 100) : 0,
+        unbeatenRate: total ? Math.round(((wins + draws) / total) * 100) : 0,
+        goalsPerMatch: total ? (goals / total).toFixed(2) : '0.00',
+        assistsPerMatch: total ? (assists / total).toFixed(2) : '0.00',
+        goalsPer90: g90,
+        assistsPer90: a90,
+        avgRating: ratingCount ? (ratingSum / ratingCount).toFixed(2) : '—'
+      };
+    }
+
+    // ==============================
+    // RENDER PRINCIPALE
+    // ==============================
+    function renderAll() {
+      const teams = getUniqueTeams();
+      if (activeTeam !== 'ALL' && !teams.includes(activeTeam)) activeTeam = 'ALL';
+
+      renderGlobalFilterOptions(teams);
+      renderTeamTabs(teams);
+      renderDatalists(teams);
+
+      const scoped = getGlobalScopedMatches();
+      document.getElementById('activeFilterCount').textContent = `${scoped.length} ${scoped.length === 1 ? 'partita' : 'partite'} nel filtro`;
+
+      renderHeroAndKpis(scoped);
+      renderCharts(scoped);
+      renderSeasonsAnalysis(scoped);
+      renderRecords(scoped);
+      renderVenueStats(scoped);
+      renderSurfaceStats(scoped);
+      renderRolesStats(scoped);
+      renderTeamsBreakdown(teams);
+      renderOpponentsTable(scoped);
+      renderHistory(scoped);
+    }
+
+    function renderGlobalFilterOptions(teams) {
+      const seasonSel = document.getElementById('globalSeason');
+      const prevSeason = seasonSel.value;
+      const seasons = getUniqueSeasons();
+      seasonSel.innerHTML = `<option value="ALL">Tutte le stagioni</option>` +
+        seasons.map(s => `<option value="${s}">${s}</option>`).join('');
+      seasonSel.value = seasons.includes(prevSeason) ? prevSeason : 'ALL';
+
+      const compSel = document.getElementById('globalCompetition');
+      const prevComp = compSel.value;
+      const comps = getUniqueCompetitions();
+      compSel.innerHTML = `<option value="ALL">Tutte</option>` +
+        comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      compSel.value = comps.includes(prevComp) ? prevComp : 'ALL';
+    }
+
+    function renderTeamTabs(teams) {
+      const container = document.getElementById('teamTabsContainer');
+      const allBtn = `
+        <button data-team="ALL" class="team-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+          activeTeam === 'ALL'
+            ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+        }">
+          Tutte le squadre
+        </button>`;
+      const teamBtns = teams.map(t => {
+        const col = getTeamColor(t);
+        const isActive = activeTeam === t;
+        return `
+        <button data-team="${escapeHtml(t)}"
+          style="${isActive ? `background-color: ${col}; box-shadow: 0 6px 14px -4px ${col}66;` : ''}"
+          class="team-tab px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
+            isActive
+              ? 'text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+          }">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${isActive ? '#ffffff' : col};"></span>
+          ${escapeHtml(t)}
+        </button>`;
+      }).join('');
+      container.innerHTML = allBtn + teamBtns;
+
+      container.querySelectorAll('.team-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTeam = btn.dataset.team;
+          renderAll();
+        });
+      });
+
+      document.getElementById('activeScopeLabel').textContent =
+        activeTeam === 'ALL' ? 'Visualizzazione: tutta la carriera' : `Visualizzazione: ${activeTeam}`;
+    }
+
+    function renderDatalists(teams) {
+      document.getElementById('teamSuggestions').innerHTML = teams.map(t => `<option value="${escapeHtml(t)}">`).join('');
+      document.getElementById('opponentSuggestions').innerHTML = getUniqueOpponents().map(o => `<option value="${escapeHtml(o)}">`).join('');
+    }
+
+    function renderHeroAndKpis(scoped) {
+      const s = computeStats(scoped);
+      document.getElementById('heroTotalMatches').textContent = s.total;
+      document.getElementById('heroMinutesBadge').textContent = `${s.minutes}' giocati`;
+      document.getElementById('heroWins').textContent = s.wins;
+      document.getElementById('heroDraws').textContent = s.draws;
+      document.getElementById('heroLosses').textContent = s.losses;
+      document.getElementById('heroGoalDiff').textContent = `Diff. reti: ${s.goalDiff > 0 ? '+' : ''}${s.goalDiff}`;
+
+      // Ultimi 5 risultati (ordine cronologico: da meno recente a più recente)
+      const recent = [...scoped].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5).reverse();
+      const formEl = document.getElementById('heroRecentForm');
+      if (!recent.length) {
+        formEl.innerHTML = `<span class="text-emerald-100/70">—</span>`;
+      } else {
+        formEl.innerHTML = recent.map(m => {
+          const o = getOutcome(m);
+          const bg = o === 'V' ? 'bg-emerald-400 text-emerald-950' : (o === 'P' ? 'bg-amber-400 text-amber-950' : 'bg-rose-400 text-rose-950');
+          return `<span title="${formatDateIT(m.date)} vs ${escapeHtml(m.opponent)} (${m.goalsFor}-${m.goalsAgainst})" class="w-5 h-5 rounded-md ${bg} flex items-center justify-center text-[10px] font-black shadow-sm">${o}</span>`;
+        }).join('');
+      }
+
+      document.getElementById('kpiGoals').textContent = s.goals;
+      document.getElementById('kpiGoalsPerMatch').textContent = `${s.goalsPerMatch} / part.`;
+      document.getElementById('kpiGoalsPer90').textContent = `${s.goalsPer90} / 90'`;
+      document.getElementById('kpiAssists').textContent = s.assists;
+      document.getElementById('kpiAssistsPerMatch').textContent = `${s.assistsPerMatch} / part.`;
+      document.getElementById('kpiAssistsPer90').textContent = `${s.assistsPer90} / 90'`;
+      document.getElementById('kpiAvgRating').textContent = s.avgRating;
+      document.getElementById('kpiCardsSummary').textContent = `${s.yellows} gialli · ${s.reds} rossi`;
+      document.getElementById('kpiWinRate').textContent = `${s.winRate}%`;
+      document.getElementById('kpiUnbeatenRate').textContent = `Imbattuto: ${s.unbeatenRate}%`;
+
+      document.getElementById('doughnutWinPct').textContent = `${s.winRate}%`;
+      document.getElementById('doughnutDrawPct').textContent = `${s.drawRate}%`;
+      document.getElementById('doughnutLossPct').textContent = `${s.lossRate}%`;
+    }
+
+    function renderCharts(scoped) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      const sorted = [...scoped].sort((a, b) => a.date.localeCompare(b.date));
+      const labels = sorted.map(m => `${formatShortDate(m.date)} ${m.opponent.slice(0, 7)}`);
+      const pointColors = sorted.map(m => getTeamColor(m.myTeam));
+
+      if (trendChartInstance) trendChartInstance.destroy();
+      const ctxTrend = document.getElementById('trendChart').getContext('2d');
+
+      const datasets = chartMode === 'ga'
+        ? [
+            {
+              label: 'Gol fatti squadra',
+              data: sorted.map(m => Number(m.goalsFor) || 0),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+              pointBorderWidth: 1.5,
+              pointRadius: 5,
+              pointHoverRadius: 7
+            },
+            {
+              label: 'Gol subiti squadra',
+              data: sorted.map(m => Number(m.goalsAgainst) || 0),
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.10)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: false,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }
+          ]
+        : [
+            {
+              label: 'Voto personale',
+              data: sorted.map(m => Number(m.rating) || null),
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.16)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+              pointBorderWidth: 1.5,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              spanGaps: true
+            }
+          ];
+
+      trendChartInstance = new Chart(ctxTrend, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top', align: 'end',
+              labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12, weight: 600 } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Inter', size: 10 }, maxRotation: 40 } },
+            y: {
+              beginAtZero: chartMode === 'ga',
+              min: chartMode === 'rating' ? 4 : 0,
+              max: chartMode === 'rating' ? 10 : undefined,
+              grid: { color: gridColor },
+              ticks: { color: tickColor, stepSize: 1, font: { family: 'Inter', size: 11 } }
+            }
+          }
+        }
+      });
+
+      if (doughnutChartInstance) doughnutChartInstance.destroy();
+      const s = computeStats(scoped);
+      const hasData = s.total > 0;
+      doughnutChartInstance = new Chart(document.getElementById('resultsDoughnut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: hasData ? ['Vittorie', 'Pareggi', 'Sconfitte'] : ['Nessun dato'],
+          datasets: [{
+            data: hasData ? [s.wins, s.draws, s.losses] : [1],
+            backgroundColor: hasData ? ['#10b981', '#f59e0b', '#f43f5e'] : [isDark ? '#1e293b' : '#e2e8f0'],
+            borderWidth: 0, hoverOffset: hasData ? 6 : 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '72%',
+          plugins: { legend: { display: false }, tooltip: { enabled: hasData } }
+        }
+      });
+    }
+
+    function renderSeasonsAnalysis(scoped) {
+      const map = {};
+      scoped.forEach(m => {
+        const season = getSeasonFromDate(m.date);
+        if (!map[season]) map[season] = [];
+        map[season].push(m);
+      });
+      const seasonsAsc = Object.keys(map).sort((a, b) => a.localeCompare(b));
+      const seasonsDesc = [...seasonsAsc].reverse();
+
+      document.getElementById('seasonsCountBadge').textContent = `${seasonsAsc.length} ${seasonsAsc.length === 1 ? 'stagione' : 'stagioni'}`;
+
+      const tbody = document.getElementById('seasonsTableBody');
+      if (!seasonsDesc.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 dark:text-slate-400">Nessun dato stagionale.</td></tr>`;
+      } else {
+        tbody.innerHTML = seasonsDesc.map(season => {
+          const st = computeStats(map[season]);
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+              <td class="px-5 py-3 font-bold whitespace-nowrap">${escapeHtml(season)}</td>
+              <td class="px-3 py-3 text-center font-bold tabular-nums">${st.total}</td>
+              <td class="px-3 py-3 text-center text-xs font-semibold tabular-nums whitespace-nowrap">
+                <span class="text-emerald-600 dark:text-emerald-400">${st.wins}</span>-<span class="text-amber-600 dark:text-amber-400">${st.draws}</span>-<span class="text-rose-600 dark:text-rose-400">${st.losses}</span>
+              </td>
+              <td class="px-3 py-3 text-center tabular-nums whitespace-nowrap">
+                <span class="font-bold">${st.goals}</span>
+                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold ml-1">(${st.goalsPer90})</span>
+              </td>
+              <td class="px-3 py-3 text-center tabular-nums whitespace-nowrap">
+                <span class="font-bold">${st.assists}</span>
+                <span class="text-[11px] text-sky-600 dark:text-sky-400 font-semibold ml-1">(${st.assistsPer90})</span>
+              </td>
+              <td class="px-4 py-3 text-center font-bold tabular-nums text-amber-600 dark:text-amber-400">${st.avgRating}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+      if (seasonsChartInstance) seasonsChartInstance.destroy();
+      seasonsChartInstance = new Chart(document.getElementById('seasonsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: seasonsAsc,
+          datasets: [
+            { label: 'Partite', data: seasonsAsc.map(s => map[s].length), backgroundColor: '#6366f1', borderRadius: 6 },
+            { label: 'Gol', data: seasonsAsc.map(s => computeStats(map[s]).goals), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Assist', data: seasonsAsc.map(s => computeStats(map[s]).assists), backgroundColor: '#0ea5e9', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11, weight: 600 } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { family: 'Inter', size: 11, weight: 600 } } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, stepSize: 1 } }
+          }
+        }
+      });
+    }
+
+    function renderRecords(scoped) {
+      const container = document.getElementById('recordsContainer');
+      if (!scoped.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">Nessun record disponibile.</p>`;
+        return;
+      }
+
+      const chrono = [...scoped].sort((a, b) => a.date.localeCompare(b.date));
+      let bestUnbeaten = 0, currUnbeaten = 0;
+      let bestWinStreak = 0, currWinStreak = 0;
+
+      chrono.forEach(m => {
+        const o = getOutcome(m);
+        if (o !== 'S') { currUnbeaten++; if (currUnbeaten > bestUnbeaten) bestUnbeaten = currUnbeaten; }
+        else currUnbeaten = 0;
+
+        if (o === 'V') { currWinStreak++; if (currWinStreak > bestWinStreak) bestWinStreak = currWinStreak; }
+        else currWinStreak = 0;
+      });
+
+      const maxGoalsMatch = [...scoped].sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists))[0];
+
+      container.innerHTML = `
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">🔥</div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Striscia imbattuta</div>
+            <div class="text-sm font-bold tabular-nums">${bestUnbeaten} ${bestUnbeaten === 1 ? 'partita' : 'partite'}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">🏆</div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Striscia vittorie</div>
+            <div class="text-sm font-bold tabular-nums">${bestWinStreak} ${bestWinStreak === 1 ? 'vittoria' : 'vittorie'} di fila</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">⚽</div>
+          <div class="min-w-0">
+            <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Record gol (1 gara)</div>
+            <div class="text-sm font-bold truncate">${maxGoalsMatch.goals} gol <span class="font-medium text-slate-400">vs ${escapeHtml(maxGoalsMatch.opponent)}</span></div>
+          </div>
+        </div>`;
+    }
+
+    function renderVenueStats(scoped) {
+      const container = document.getElementById('venueStatsContainer');
+      const home = computeStats(scoped.filter(m => m.venue === 'Casa'));
+      const away = computeStats(scoped.filter(m => m.venue === 'Trasferta'));
+
+      const renderBar = (label, icon, st, color) => `
+        <div>
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <span class="font-semibold">${icon} ${label}</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">${st.total} part. · ${st.goals}G</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full ${color} transition-all duration-500" style="width: ${st.winRate}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            <span>${st.wins}V - ${st.draws}P - ${st.losses}S</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">${st.winRate}% V</span>
+          </div>
+        </div>`;
+
+      container.innerHTML = renderBar('Casa', '🏠', home, 'bg-emerald-500') + renderBar('Trasferta', '✈️', away, 'bg-sky-500');
+    }
+
+    function renderSurfaceStats(scoped) {
+      const container = document.getElementById('surfaceStatsContainer');
+      const map = {};
+      scoped.forEach(m => {
+        const key = m.surface || 'Altro';
+        if (!map[key]) map[key] = [];
+        map[key].push(m);
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1].length - a[1].length);
+      if (!entries.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">Nessun dato.</p>`;
+        return;
+      }
+      container.innerHTML = entries.map(([surface, list]) => {
+        const st = computeStats(list);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(surface)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">${st.wins}V · ${st.draws}P · ${st.losses}S</div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <div class="text-sm font-bold tabular-nums">${st.total}</div>
+              <div class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">${st.winRate}% V</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderRolesStats(scoped) {
+      const container = document.getElementById('rolesStatsContainer');
+      const map = {};
+      scoped.forEach(m => {
+        const role = (m.position || 'N/D').trim().toUpperCase();
+        if (!map[role]) map[role] = [];
+        map[role].push(m);
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1].length - a[1].length);
+      if (!entries.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">Nessun ruolo registrato.</p>`;
+        return;
+      }
+      container.innerHTML = entries.map(([role, list]) => {
+        const st = computeStats(list);
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-[11px] font-extrabold tracking-wide">${escapeHtml(role)}</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">${st.goals}G · ${st.assists}A</span>
+            </div>
+            <span class="text-sm font-bold tabular-nums shrink-0">${st.total} <span class="text-[10px] font-medium text-slate-400">pres.</span></span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTeamsBreakdown(teams) {
+      document.getElementById('teamsCountBadge').textContent = `${teams.length} ${teams.length === 1 ? 'squadra' : 'squadre'}`;
+      const body = document.getElementById('teamsBreakdownBody');
+
+      if (!teams.length) {
+        body.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-500 dark:text-slate-400">Nessuna squadra registrata.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = teams.map(team => {
+        const st = computeStats(matches.filter(m => m.myTeam === team));
+        const col = getTeamColor(team);
+        const isActive = activeTeam === team;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${isActive ? 'bg-slate-50 dark:bg-slate-800/30' : ''}">
+            <td class="px-5 py-3 font-bold whitespace-nowrap">
+              <button class="team-row-btn flex items-center gap-2 text-left hover:opacity-80 transition-opacity" data-team="${escapeHtml(team)}">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${col};"></span>
+                <span>${escapeHtml(team)}</span>
+              </button>
+            </td>
+            <td class="px-3 py-3 text-center font-bold tabular-nums">${st.total}</td>
+            <td class="px-3 py-3 text-center tabular-nums text-xs font-semibold whitespace-nowrap">
+              <span class="text-emerald-600 dark:text-emerald-400">${st.wins}</span>-<span class="text-amber-600 dark:text-amber-400">${st.draws}</span>-<span class="text-rose-600 dark:text-rose-400">${st.losses}</span>
+            </td>
+            <td class="px-3 py-3 text-center font-semibold tabular-nums">${st.winRate}%</td>
+            <td class="px-3 py-3 text-center tabular-nums whitespace-nowrap">
+              <span class="font-bold">${st.goals}</span>
+              <span class="text-[11px] text-slate-400">(${st.goalsPer90})</span>
+            </td>
+            <td class="px-3 py-3 text-center font-semibold tabular-nums">${st.assists}</td>
+            <td class="px-4 py-3 text-center font-bold tabular-nums text-amber-600 dark:text-amber-400">${st.avgRating}</td>
+          </tr>`;
+      }).join('');
+
+      body.querySelectorAll('.team-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTeam = btn.dataset.team;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderOpponentsTable(scoped) {
+      const map = {};
+      scoped.forEach(m => {
+        const opp = (m.opponent || 'Sconosciuto').trim();
+        if (!map[opp]) map[opp] = [];
+        map[opp].push(m);
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'it'));
+      document.getElementById('opponentsCountBadge').textContent = `${entries.length} club`;
+
+      const tbody = document.getElementById('opponentsTableBody');
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400">Nessun avversario.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([opp, list]) => {
+        const st = computeStats(list);
+        const drClass = st.goalDiff > 0 ? 'text-emerald-600 dark:text-emerald-400' : (st.goalDiff < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500');
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="px-4 py-2.5 font-semibold text-xs sm:text-sm truncate max-w-[140px]">${escapeHtml(opp)}</td>
+            <td class="px-2 py-2.5 text-center font-bold tabular-nums">${st.total}</td>
+            <td class="px-2 py-2.5 text-center text-[11px] font-semibold tabular-nums whitespace-nowrap">
+              <span class="text-emerald-600 dark:text-emerald-400">${st.wins}</span>-<span class="text-amber-600 dark:text-amber-400">${st.draws}</span>-<span class="text-rose-600 dark:text-rose-400">${st.losses}</span>
+            </td>
+            <td class="px-2 py-2.5 text-center text-xs tabular-nums whitespace-nowrap">${st.goalsFor}:${st.goalsAgainst}</td>
+            <td class="px-3 py-2.5 text-center text-xs font-extrabold tabular-nums ${drClass}">${st.goalDiff > 0 ? '+' : ''}${st.goalDiff}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function updateSortIndicators() {
+      ['date', 'goals', 'rating'].forEach(k => {
+        const el = document.getElementById(`sortInd-${k}`);
+        if (!el) return;
+        el.textContent = sortKey === k ? (sortDir === 'desc' ? '↓' : '↑') : '↕';
+      });
+    }
+
+    function renderHistory(scoped) {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const fVenue = document.getElementById('filterVenue').value;
+      const fSurf = document.getElementById('filterSurface').value;
+
+      let filtered = scoped.filter(m => {
+        if (fVenue !== 'all' && m.venue !== fVenue) return false;
+        if (fSurf !== 'all' && m.surface !== fSurf) return false;
+        if (q) {
+          const hay = `${m.opponent} ${m.myTeam} ${m.competition} ${m.position || ''} ${m.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (sortKey === 'date') cmp = a.date.localeCompare(b.date);
+        else if (sortKey === 'goals') cmp = ((a.goals + a.assists) - (b.goals + b.assists));
+        else if (sortKey === 'rating') cmp = ((Number(a.rating) || 0) - (Number(b.rating) || 0));
+        return sortDir === 'asc' ? cmp : -cmp;
+      });
+
+      updateSortIndicators();
+      document.getElementById('historyCountBadge').textContent = `${filtered.length} ${filtered.length === 1 ? 'partita' : 'partite'}`;
+
+      const tbody = document.getElementById('matchesTableBody');
+      const mobileList = document.getElementById('matchesMobileList');
+      const empty = document.getElementById('historyEmptyState');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        mobileList.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const outcomeBadge = (o) => {
+        if (o === 'V') return 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+        if (o === 'P') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300';
+        return 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300';
+      };
+
+      tbody.innerHTML = filtered.map(m => {
+        const o = getOutcome(m);
+        const col = getTeamColor(m.myTeam);
+        const cardsHtml = `${m.yellowCard ? '<span title="Ammonito" class="inline-block w-2.5 h-3.5 rounded-[2px] bg-amber-400"></span>' : ''}${m.redCard ? '<span title="Espulso" class="inline-block w-2.5 h-3.5 rounded-[2px] bg-rose-500"></span>' : ''}`;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="px-5 py-3.5 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              <div>${formatDateIT(m.date)}</div>
+              <div class="text-[10px] opacity-75">${getSeasonFromDate(m.date)}</div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="font-semibold text-sm flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold text-white" style="background-color: ${col};">${escapeHtml(m.myTeam)}</span>
+                <span class="text-slate-400 font-normal text-xs">vs</span>
+                <span>${escapeHtml(m.opponent)}</span>
+                ${cardsHtml}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${m.venue === 'Casa' ? '🏠 Casa' : '✈️ Trasferta'}${m.minutes ? ` · ${m.minutes}'` : ''}${m.notes ? ` · ${escapeHtml(m.notes)}` : ''}</div>
+            </td>
+            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+              ${m.position ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold tracking-wide">${escapeHtml(m.position.toUpperCase())}</span>` : '<span class="text-slate-400">—</span>'}
+            </td>
+            <td class="px-3 py-3.5 text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtml(m.competition || '—')}</td>
+            <td class="px-3 py-3.5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${outcomeBadge(o)}">
+                ${m.goalsFor} - ${m.goalsAgainst} <span class="text-[10px] opacity-80">${o}</span>
+              </span>
+            </td>
+            <td class="px-3 py-3.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtml(m.surface || '—')}</td>
+            <td class="px-3 py-3.5 text-center font-bold tabular-nums whitespace-nowrap">${m.goals}G · ${m.assists}A</td>
+            <td class="px-3 py-3.5 text-center font-bold tabular-nums text-amber-600 dark:text-amber-400">${m.rating || '—'}</td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button data-edit="${m.id}" title="Modifica" class="p-2 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button data-delete="${m.id}" title="Elimina" class="p-2 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      mobileList.innerHTML = filtered.map(m => {
+        const o = getOutcome(m);
+        const col = getTeamColor(m.myTeam);
+        return `
+          <div class="p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium tabular-nums">${formatDateIT(m.date)} · ${escapeHtml(m.competition || 'Partita')}</div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background-color: ${col};">${escapeHtml(m.myTeam)}</span>
+                  <span class="font-bold text-sm truncate">vs ${escapeHtml(m.opponent)}</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums shrink-0 ${outcomeBadge(o)}">${m.goalsFor}-${m.goalsAgainst} (${o})</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+              ${m.position ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold">${escapeHtml(m.position.toUpperCase())}</span>` : ''}
+              <span>${m.venue === 'Casa' ? '🏠 Casa' : '✈️ Trasferta'}</span>
+              <span>${escapeHtml(m.surface)}</span>
+              ${m.minutes ? `<span>${m.minutes}'</span>` : ''}
+              <span class="font-bold">${m.goals}G · ${m.assists}A</span>
+              <span class="font-bold text-amber-600 dark:text-amber-400">★ ${m.rating || '—'}</span>
+            </div>
+            ${m.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic">"${escapeHtml(m.notes)}"</p>` : ''}
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button data-edit="${m.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Modifica</button>
+              <button data-delete="${m.id}" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold">Elimina</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.addEventListener('click', () => openMatchModal(btn.dataset.edit));
+      });
+      document.querySelectorAll('[data-delete]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = matches.find(x => x.id === btn.dataset.delete);
+          if (!target) return;
+          openConfirm('Elimina partita', `Vuoi eliminare la partita ${target.myTeam} vs ${target.opponent} del ${formatDateIT(target.date)}?`, () => {
+            matches = matches.filter(x => x.id !== target.id);
+            saveData();
+            renderAll();
+            showToast('Partita eliminata', '🗑');
+          });
+        });
+      });
+    }
+
+    // ==============================
+    // MODAL COLORI SQUADRE
+    // ==============================
+    function openColorsModal() {
+      const teams = getUniqueTeams();
+      const container = document.getElementById('colorsListContainer');
+      if (!teams.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400">Aggiungi prima almeno una partita per personalizzare i colori delle squadre.</p>`;
+      } else {
+        container.innerHTML = teams.map(team => {
+          const current = getTeamColor(team);
+          const swatches = PALETTE.map(c => `
+            <button type="button" data-color-team="${escapeHtml(team)}" data-color-val="${c}"
+              class="swatch-btn w-6 h-6 rounded-full border-2 transition-transform hover:scale-110 ${current.toLowerCase() === c.toLowerCase() ? 'border-slate-900 dark:border-white scale-110' : 'border-transparent'}"
+              style="background-color: ${c};"></button>
+          `).join('');
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <span class="px-3 py-1 rounded-lg text-sm font-bold text-white shadow-sm" style="background-color: ${current};" data-preview-team="${escapeHtml(team)}">${escapeHtml(team)}</span>
+                <input type="color" value="${current}" data-picker-team="${escapeHtml(team)}" class="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer">
+              </div>
+              <div class="flex flex-wrap items-center gap-2">${swatches}</div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('.swatch-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const team = btn.dataset.colorTeam;
+            const col = btn.dataset.colorVal;
+            teamColors[team] = col;
+            saveColors();
+            openColorsModal();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-picker-team]').forEach(input => {
+          input.addEventListener('input', () => {
+            const team = input.dataset.pickerTeam;
+            teamColors[team] = input.value;
+            saveColors();
+            const badge = container.querySelector(`[data-preview-team="${CSS.escape(team)}"]`);
+            if (badge) badge.style.backgroundColor = input.value;
+            renderAll();
+          });
+        });
+      }
+      document.getElementById('colorsModal').classList.remove('hidden');
+    }
+
+    function closeColorsModal() {
+      document.getElementById('colorsModal').classList.add('hidden');
+    }
+
+    // ==============================
+    // MODAL PARTITA
+    // ==============================
+    function setVenueToggle(value) {
+      document.getElementById('fieldVenue').value = value;
+      document.querySelectorAll('.venue-toggle-btn').forEach(btn => {
+        const active = btn.dataset.venueChoice === value;
+        btn.className = `venue-toggle-btn py-2 rounded-lg text-sm font-semibold transition-all ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm'
+            : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+    }
+
+    function updateOutcomePreview() {
+      const gf = Number(document.getElementById('fieldGoalsFor').value) || 0;
+      const ga = Number(document.getElementById('fieldGoalsAgainst').value) || 0;
+      const el = document.getElementById('formOutcomePreview');
+      if (gf > ga) {
+        el.textContent = 'Vittoria';
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
+      } else if (gf < ga) {
+        el.textContent = 'Sconfitta';
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300';
+      } else {
+        el.textContent = 'Pareggio';
+        el.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300';
+      }
+    }
+
+    function openMatchModal(editId = null) {
+      document.getElementById('matchForm').reset();
+      if (editId) {
+        const m = matches.find(x => x.id === editId);
+        if (!m) return;
+        document.getElementById('matchModalTitle').textContent = 'Modifica Partita';
+        document.getElementById('fieldId').value = m.id;
+        document.getElementById('fieldDate').value = m.date;
+        document.getElementById('fieldCompetition').value = m.competition || '';
+        document.getElementById('fieldMyTeam').value = m.myTeam;
+        document.getElementById('fieldOpponent').value = m.opponent;
+        document.getElementById('fieldPosition').value = m.position || '';
+        document.getElementById('fieldGoalsFor').value = m.goalsFor;
+        document.getElementById('fieldGoalsAgainst').value = m.goalsAgainst;
+        setVenueToggle(m.venue || 'Casa');
+        document.getElementById('fieldSurface').value = m.surface || 'Erba naturale';
+        document.getElementById('fieldGoals').value = m.goals ?? 0;
+        document.getElementById('fieldAssists').value = m.assists ?? 0;
+        document.getElementById('fieldMinutes').value = m.minutes !== undefined && m.minutes !== null ? m.minutes : '';
+        document.getElementById('fieldRating').value = m.rating ?? '';
+        document.getElementById('fieldYellow').checked = !!m.yellowCard;
+        document.getElementById('fieldRed').checked = !!m.redCard;
+        document.getElementById('fieldNotes').value = m.notes || '';
+      } else {
+        document.getElementById('matchModalTitle').textContent = 'Nuova Partita';
+        document.getElementById('fieldId').value = '';
+        document.getElementById('fieldDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('fieldMyTeam').value = activeTeam !== 'ALL' ? activeTeam : (getUniqueTeams()[0] || '');
+        document.getElementById('fieldPosition').value = '';
+        setVenueToggle('Casa');
+        document.getElementById('fieldMinutes').value = 90;
+        document.getElementById('fieldRating').value = 6.5;
+      }
+      updateOutcomePreview();
+      document.getElementById('matchModal').classList.remove('hidden');
+    }
+
+    function closeMatchModal() {
+      document.getElementById('matchModal').classList.add('hidden');
+    }
+
+    // ==============================
+    // EVENT LISTENERS
+    // ==============================
+    document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+    document.getElementById('btnNewMatch').addEventListener('click', () => openMatchModal(null));
+    document.getElementById('btnCloseMatchModal').addEventListener('click', closeMatchModal);
+    document.getElementById('btnCancelMatchModal').addEventListener('click', closeMatchModal);
+
+    document.getElementById('btnOpenColors').addEventListener('click', openColorsModal);
+    document.getElementById('btnColorsFromTable').addEventListener('click', openColorsModal);
+    document.getElementById('btnCloseColorsModal').addEventListener('click', closeColorsModal);
+    document.getElementById('btnDoneColorsModal').addEventListener('click', closeColorsModal);
+
+    document.querySelectorAll('.venue-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => setVenueToggle(btn.dataset.venueChoice));
+    });
+    document.getElementById('fieldGoalsFor').addEventListener('input', updateOutcomePreview);
+    document.getElementById('fieldGoalsAgainst').addEventListener('input', updateOutcomePreview);
+
+    document.getElementById('matchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('fieldId').value;
+      const minVal = document.getElementById('fieldMinutes').value;
+      const entry = {
+        id: id || ('m_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        date: document.getElementById('fieldDate').value,
+        competition: document.getElementById('fieldCompetition').value.trim(),
+        myTeam: document.getElementById('fieldMyTeam').value.trim(),
+        opponent: document.getElementById('fieldOpponent').value.trim(),
+        position: document.getElementById('fieldPosition').value.trim().toUpperCase(),
+        goalsFor: Math.max(0, Number(document.getElementById('fieldGoalsFor').value) || 0),
+        goalsAgainst: Math.max(0, Number(document.getElementById('fieldGoalsAgainst').value) || 0),
+        venue: document.getElementById('fieldVenue').value,
+        surface: document.getElementById('fieldSurface').value,
+        goals: Math.max(0, Number(document.getElementById('fieldGoals').value) || 0),
+        assists: Math.max(0, Number(document.getElementById('fieldAssists').value) || 0),
+        minutes: minVal === '' ? null : Math.max(0, Number(minVal) || 0),
+        rating: document.getElementById('fieldRating').value ? Number(document.getElementById('fieldRating').value) : null,
+        yellowCard: document.getElementById('fieldYellow').checked,
+        redCard: document.getElementById('fieldRed').checked,
+        notes: document.getElementById('fieldNotes').value.trim(),
+      };
+
+      if (id) {
+        matches = matches.map(m => m.id === id ? entry : m);
+        showToast('Partita aggiornata');
+      } else {
+        matches.push(entry);
+        showToast('Partita aggiunta');
+      }
+
+      saveData();
+      closeMatchModal();
+      renderAll();
+    });
+
+    ['globalSeason', 'globalCompetition', 'globalOutcome', 'globalDateFrom', 'globalDateTo'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderAll);
+    });
+    document.getElementById('btnResetGlobalFilters').addEventListener('click', () => {
+      activeTeam = 'ALL';
+      document.getElementById('globalSeason').value = 'ALL';
+      document.getElementById('globalCompetition').value = 'ALL';
+      document.getElementById('globalOutcome').value = 'ALL';
+      document.getElementById('globalDateFrom').value = '';
+      document.getElementById('globalDateTo').value = '';
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterVenue').value = 'all';
+      document.getElementById('filterSurface').value = 'all';
+      sortKey = 'date';
+      sortDir = 'desc';
+      renderAll();
+      showToast('Filtri reimpostati');
+    });
+
+    document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartMode = btn.dataset.chartMode;
+        document.querySelectorAll('.chart-mode-btn').forEach(b => {
+          const active = b.dataset.chartMode === chartMode;
+          b.className = `chart-mode-btn px-3 py-1.5 rounded-lg transition-all ${
+            active
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+        renderCharts(getGlobalScopedMatches());
+      });
+    });
+
+    ['filterSearch', 'filterVenue', 'filterSurface'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => renderHistory(getGlobalScopedMatches()));
+      document.getElementById(id).addEventListener('change', () => renderHistory(getGlobalScopedMatches()));
+    });
+
+    document.querySelectorAll('[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortKey = key; sortDir = 'desc'; }
+        renderHistory(getGlobalScopedMatches());
+      });
+    });
+
+    const backupModal = document.getElementById('backupModal');
+    document.getElementById('btnOpenBackup').addEventListener('click', () => backupModal.classList.remove('hidden'));
+    document.getElementById('btnCloseBackupModal').addEventListener('click', () => backupModal.classList.add('hidden'));
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = { matches, teamColors };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `la-mia-carriera-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON esportato');
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (Array.isArray(imported)) {
+            matches = imported;
+          } else if (imported && Array.isArray(imported.matches)) {
+            matches = imported.matches;
+            if (imported.teamColors && typeof imported.teamColors === 'object') {
+              teamColors = imported.teamColors;
+              saveColors();
+            }
+          } else {
+            throw new Error('Formato non valido');
+          }
+          saveData();
+          renderAll();
+          backupModal.classList.add('hidden');
+          showToast(`Importate ${matches.length} partite`);
+        } catch (err) {
+          showToast('File JSON non valido', '!');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      backupModal.classList.add('hidden');
+      openConfirm('Ripristina dati demo', 'Vuoi sostituire i dati attuali con le 20 partite di esempio su 3 squadre e 3 stagioni?', () => {
+        matches = [...DEMO_MATCHES];
+        teamColors = { ...DEFAULT_TEAM_COLORS };
+        activeTeam = 'ALL';
+        saveData();
+        saveColors();
+        renderAll();
+        showToast('Dati demo ripristinati');
+      });
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      backupModal.classList.add('hidden');
+      openConfirm('Svuota tutti i dati', 'Questa azione eliminerà definitivamente tutte le partite salvate nel browser. Continuare?', () => {
+        matches = [];
+        activeTeam = 'ALL';
+        saveData();
+        renderAll();
+        showToast('Tutti i dati eliminati', '🗑');
+      });
+    });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      const fn = pendingConfirmAction;
+      closeConfirm();
+      if (fn) fn();
+    });
+
+    // Init
+    initTheme();
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
